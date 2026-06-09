@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Human Feed — a directory of human-made YouTube channels</title>
+<meta name="description" content="YouTube is filling with machine-generated content. The Human Feed is a public directory of channels verified to be made by real humans. Watch the humans.">
+<style>
+  :root{
+    --paper:#faf6ef;
+    --ink:#1c1a17;
+    --ink-soft:#5b5650;
+    --accent:#c2410c;
+    --accent-soft:#fde8d7;
+    --green:#166534;
+    --green-soft:#dcf2e3;
+    --line:#e2dbcf;
+    --card:#ffffff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Georgia,'Times New Roman',serif;
+    line-height:1.6;
+  }
+  .mono{font-family:'Courier New',monospace;}
+  a{color:var(--accent);}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px;}
+
+  /* nav */
+  nav{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:18px 0;border-bottom:2px solid var(--ink);
+  }
+  nav .logo{font-weight:bold;font-size:1.1rem;letter-spacing:.02em;}
+  nav .logo span{color:var(--accent);}
+  nav .links a{
+    margin-left:18px;text-decoration:none;color:var(--ink);
+    font-size:.95rem;border-bottom:1px solid transparent;
+  }
+  nav .links a:hover{border-bottom-color:var(--accent);}
+
+  /* hero */
+  header{padding:72px 0 56px;text-align:left;}
+  .kicker{
+    font-family:'Courier New',monospace;font-size:.85rem;
+    color:var(--accent);text-transform:uppercase;letter-spacing:.15em;
+    margin-bottom:18px;
+  }
+  h1{
+    font-size:clamp(2.2rem,5.5vw,3.6rem);
+    line-height:1.12;font-weight:700;max-width:780px;
+  }
+  h1 em{font-style:italic;color:var(--accent);}
+  .sub{
+    margin-top:22px;font-size:1.15rem;color:var(--ink-soft);max-width:640px;
+  }
+  .hero-cta{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{
+    display:inline-block;padding:13px 26px;text-decoration:none;
+    font-family:'Courier New',monospace;font-size:.95rem;font-weight:bold;
+    border:2px solid var(--ink);transition:all .15s ease;cursor:pointer;background:none;color:var(--ink);
+  }
+  .btn-primary{background:var(--ink);color:var(--paper);}
+  .btn-primary:hover{background:var(--accent);border-color:var(--accent);}
+  .btn-ghost:hover{background:var(--ink);color:var(--paper);}
+  .counter{
+    margin-top:28px;font-family:'Courier New',monospace;font-size:.85rem;color:var(--ink-soft);
+  }
+
+  /* section basics */
+  section{padding:60px 0;border-top:1px solid var(--line);}
+  h2{font-size:1.9rem;margin-bottom:8px;}
+  .section-sub{color:var(--ink-soft);margin-bottom:32px;max-width:620px;}
+
+  /* tiers */
+  .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:24px;}
+  .tier{
+    background:var(--card);border:2px solid var(--ink);padding:24px;
+  }
+  .tier h3{font-size:1.15rem;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .tier p{font-size:.95rem;color:var(--ink-soft);}
+  .pill{
+    display:inline-block;font-family:'Courier New',monospace;font-size:.72rem;
+    padding:3px 10px;border-radius:999px;font-weight:bold;letter-spacing:.04em;
+  }
+  .pill-human{background:var(--green-soft);color:var(--green);}
+  .pill-led{background:var(--accent-soft);color:var(--accent);}
+  .pill-pending{background:#eee9df;color:var(--ink-soft);}
+
+  /* criteria */
+  ol.criteria{margin:18px 0 0 22px;max-width:680px;}
+  ol.criteria li{margin-bottom:14px;}
+  ol.criteria b{display:block;}
+  ol.criteria span{color:var(--ink-soft);font-size:.95rem;}
+
+  /* directory */
+  .controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px;}
+  .controls input,.controls select{
+    font-family:'Courier New',monospace;font-size:.9rem;
+    padding:11px 14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);
+  }
+  .controls input{flex:1;min-width:220px;}
+  .controls input:focus,.controls select:focus{outline:none;border-color:var(--accent);}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;}
+  .card{
+    background:var(--card);border:1px solid var(--line);padding:20px;
+    display:flex;flex-direction:column;gap:10px;transition:border-color .15s;
+  }
+  .card:hover{border-color:var(--ink);}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .card h3{font-size:1.05rem;line-height:1.3;}
+  .card .cat{font-family:'Courier New',monospace;font-size:.72rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;}
+  .card .why{font-size:.92rem;color:var(--ink-soft);flex:1;}
+  .card a.visit{
+    font-family:'Courier New',monospace;font-size:.82rem;text-decoration:none;font-weight:bold;
+  }
+  .card a.visit:hover{text-decoration:underline;}
+  .empty{padding:40px;text-align:center;color:var(--ink-soft);font-style:italic;display:none;}
+
+  /* creators */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:24px;}
+  .step{border-left:3px solid var(--accent);padding-left:16px;}
+  .step .n{font-family:'Courier New',monospace;font-weight:bold;color:var(--accent);font-size:.85rem;}
+  .step h3{font-size:1.05rem;margin:6px 0;}
+  .step p{font-size:.92rem;color:var(--ink-soft);}
+  .badge-box{
+    margin-top:36px;background:var(--card);border:2px dashed var(--ink);
+    padding:26px;display:flex;gap:26px;align-items:center;flex-wrap:wrap;
+  }
+  .badge-box p{font-size:.92rem;color:var(--ink-soft);max-width:420px;}
+
+  /* faq */
+  details{
+    background:var(--card);border:1px solid var(--line);
+    padding:16px 20px;margin-bottom:10px;
+  }
+  details summary{cursor:pointer;font-weight:bold;font-size:1rem;}
+  details p{margin-top:10px;color:var(--ink-soft);font-size:.95rem;}
+
+  /* footer */
+  footer{
+    border-top:2px solid var(--ink);padding:36px 0 56px;margin-top:40px;
+    font-size:.9rem;color:var(--ink-soft);
+  }
+  footer .tag{font-family:'Courier New',monospace;font-size:.8rem;margin-top:8px;}
+  footer a{color:var(--ink);}
+
+  @media(max-width:560px){
+    header{padding:48px 0 40px;}
+    nav .links a{margin-left:10px;font-size:.82rem;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <div class="logo">THE HUMAN <span>FEED</span></div>
+    <div class="links">
+      <a href="#directory">Directory</a>
+      <a href="#how">How it works</a>
+      <a href="#creators">For creators</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </nav>
+
+  <header>
+    <div class="kicker">// a public registry of human-made channels</div>
+    <h1>YouTube is filling up with machines.<br><em>Watch the humans.</em></h1>
+    <p class="sub">
+      The Human Feed is a free, public directory of YouTube channels made by real people —
+      real voices, real hands, real mistakes. No slop farms. No synthetic presenters.
+      Verified by humans, for humans.
+    </p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#creators">Get your channel listed →</a>
+      <a class="btn btn-ghost" href="#directory">Browse the directory</a>
+    </div>
+    <div class="counter mono" id="counter"></div>
+  </header>
+
+  <section id="how">
+    <h2>Two tiers. Zero pretending.</h2>
+    <p class="section-sub">
+      AI touches almost every modern workflow, so a binary "AI-free" stamp would be a lie.
+      We verify what actually matters: <b>is there a human being at the core of this channel?</b>
+    </p>
+    <div class="tiers">
+      <div class="tier">
+        <h3><span class="pill pill-human">100% HUMAN</span></h3>
+        <p>Scripted, voiced, filmed, and edited by people. Tools may assist (captions, color, cut suggestions), but every creative decision and every frame of presence is human.</p>
+      </div>
+      <div class="tier">
+        <h3><span class="pill pill-led">HUMAN-LED</span></h3>
+        <p>A real, identifiable human drives the channel and appears in it, and discloses where AI assists (b-roll, voiceover cleanup, research). Honest hybrid — clearly labeled.</p>
+      </div>
+      <div class="tier">
+        <h3><span class="pill pill-pending">NOMINATED</span></h3>
+        <p>Channels suggested by the community that look clearly human but haven't been claimed and reviewed yet. Creators can claim a nomination any time.</p>
+      </div>
+    </div>
+
+    <h2 style="margin-top:56px;">What reviewers check</h2>
+    <ol class="criteria">
+      <li><b>A consistent human presence.</b><span>Same face and/or voice across the catalog, aging and evolving naturally over time.</span></li>
+      <li><b>Evidence of real production.</b><span>Hands on camera, location footage, livestreams, bloopers, behind-the-scenes — things slop farms don't fake well.</span></li>
+      <li><b>A history with rough edges.</b><span>Old videos that are worse than new ones. Style drift. Corrections. Humans improve; generators reset.</span></li>
+      <li><b>Honest AI disclosure.</b><span>Tell us exactly where AI assists your workflow. Disclosure never disqualifies — hiding it does.</span></li>
+      <li><b>Community standing.</b><span>After listing, anyone can flag a channel. Flags trigger re-review. Verified status is earned and keepable, not bought.</span></li>
+    </ol>
+  </section>
+
+  <section id="directory">
+    <h2>The directory</h2>
+    <p class="section-sub">Founding edition — seeded with community nominations. Every claimed and reviewed channel replaces a nomination. <span class="mono" style="font-size:.85rem;">[NOMINATED ≠ endorsed by the channel]</span></p>
+    <div class="controls">
+      <input type="text" id="search" placeholder="Search channels…">
+      <select id="catFilter">
+        <option value="">All categories</option>
+      </select>
+      <select id="tierFilter">
+        <option value="">All tiers</option>
+        <option value="human">100% Human</option>
+        <option value="led">Human-led</option>
+        <option value="pending">Nominated</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">No humans found with that search. Try fewer words.</div>
+  </section>
+
+  <section id="creators">
+    <h2>For creators</h2>
+    <p class="section-sub">Listing is free and always will be. You made it with your own hands — let viewers find you for exactly that reason.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="n">STEP 1</div>
+        <h3>Apply</h3>
+        <p>Fill the form: channel link, how you make videos, where (if anywhere) AI assists.</p>
+      </div>
+      <div class="step">
+        <div class="n">STEP 2</div>
+        <h3>Verify</h3>
+        <p>A human reviews your catalog against the public criteria above. No bots judging humans.</p>
+      </div>
+      <div class="step">
+        <div class="n">STEP 3</div>
+        <h3>Get listed + badged</h3>
+        <p>You're in the directory, you get the badge for your banner and a link for your description.</p>
+      </div>
+    </div>
+    <div class="hero-cta" style="margin-top:34px;">
+      <a class="btn btn-primary" id="applyBtn" href="#" target="_blank" rel="noopener">Apply for verification →</a>
+    </div>
+    <div class="badge-box">
+      <svg id="badgeSvg" xmlns="http://www.w3.org/2000/svg" width="180" height="64" viewBox="0 0 180 64">
+        <rect x="2" y="2" width="176" height="60" rx="8" fill="#faf6ef" stroke="#1c1a17" stroke-width="3"/>
+        <circle cx="30" cy="32" r="14" fill="#166534"/>
+        <path d="M23 32 l5 5 l9 -10" stroke="#faf6ef" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="54" y="28" font-family="Courier New,monospace" font-size="13" font-weight="bold" fill="#1c1a17">MADE BY A</text>
+        <text x="54" y="46" font-family="Courier New,monospace" font-size="16" font-weight="bold" fill="#c2410c">HUMAN ✓</text>
+      </svg>
+      <p>
+        <b>The badge.</b> Verified channels can use it in banners, thumbnails, and end screens,
+        plus a verification link for video descriptions. The badge always points back to your
+        directory entry, so viewers can check it's real.
+        <br><br>
+        <a href="#" id="dlBadge" class="mono" style="font-size:.85rem;font-weight:bold;">↓ download badge (SVG)</a>
+      </p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <details>
+      <summary>Why does this need to exist?</summary>
+      <p>Machine-generated channels can publish hundreds of videos a day. Human creators can't, and shouldn't have to. As feeds fill with synthetic content, "made by a person" becomes something viewers actively search for — and right now there is no public registry of it, anywhere. This is that registry.</p>
+    </details>
+    <details>
+      <summary>Isn't YouTube already labeling AI content?</summary>
+      <p>YouTube requires disclosure of <i>realistic synthetic</i> content and is rolling out detection labels. That tells you when something is fake. It doesn't help you find channels that are real. We're the other half: a discovery layer for verified human creators.</p>
+    </details>
+    <details>
+      <summary>Can verification be fooled?</summary>
+      <p>Sometimes, eventually, maybe — which is why listing isn't permanent. Every entry can be flagged by anyone, flags trigger human re-review, and removals are public. We'd rather run an honest list that admits mistakes than pretend to be unfoolable.</p>
+    </details>
+    <details>
+      <summary>I use AI for editing/captions/research. Am I disqualified?</summary>
+      <p>No. That's what the Human-led tier is for. Disclosure never disqualifies you. The only thing that gets a channel rejected or removed is pretending machines are people.</p>
+    </details>
+    <details>
+      <summary>What does it cost?</summary>
+      <p>Nothing. Listing is free, browsing is free, the badge is free. If this grows, money will come from things that don't corrupt the list — never from selling verification.</p>
+    </details>
+    <details>
+      <summary>Who runs this?</summary>
+      <p>An independent project, not affiliated with YouTube. Run by humans — obviously.</p>
+    </details>
+  </section>
+
+  <footer>
+    <div><b>THE HUMAN FEED</b> — stealing your attention back from the machines.</div>
+    <div class="tag mono">a project by The Attention Thief · listing is free forever · flag anything suspicious</div>
+  </footer>
+</div>
+
+<script>
+/* ============ CONFIG ============ */
+/* Paste your submission form URL (Google Form / Tally) here: */
+const FORM_URL = "REPLACE_WITH_YOUR_FORM_URL";
+
+/* ============ SEED DATA ============ */
+/* status: "human" | "led" | "pending"  — seeds start as "pending" (community nominations) */
+const channels = [
+  {name:"Veritasium", cat:"Science", status:"pending", url:"https://www.youtube.com/@veritasium", why:"On-camera experiments, field shoots, and a 14-year evolution of style."},
+  {name:"Marques Brownlee (MKBHD)", cat:"Tech", status:"pending", url:"https://www.youtube.com/@mkbhd", why:"Same human, same studio, visibly aging catalog back to 2009."},
+  {name:"Mark Rober", cat:"Science", status:"pending", url:"https://www.youtube.com/@MarkRober", why:"Physical builds, real-world tests, collaborators on camera."},
+  {name:"Babish Culinary Universe", cat:"Cooking", status:"pending", url:"https://www.youtube.com/@babishculinaryuniverse", why:"Hands-on cooking, burns and all, in a real kitchen."},
+  {name:"Adam Savage's Tested", cat:"Making & DIY", status:"pending", url:"https://www.youtube.com/@tested", why:"Workshop builds with visible craftsmanship and decades of public history."},
+  {name:"Kurzgesagt – In a Nutshell", cat:"Science", status:"pending", url:"https://www.youtube.com/@kurzgesagt", why:"Hand-illustrated animation by a named human team with public process posts."},
+  {name:"Summoning Salt", cat:"Gaming", status:"pending", url:"https://www.youtube.com/@SummoningSalt", why:"Deep human-researched speedrun histories with original narration."},
+  {name:"Bernadette Banner", cat:"Art & Craft", status:"pending", url:"https://www.youtube.com/@bernadettebanner", why:"Hand-sewing on camera. The needle does not lie."},
+  {name:"3Blue1Brown", cat:"Education", status:"pending", url:"https://www.youtube.com/@3blue1brown", why:"Custom-built math animations and lectures by an identifiable human."},
+  {name:"Beardo Benjo", cat:"Gaming", status:"pending", url:"https://www.youtube.com/@BeardoBenjo", why:"Face-cam play, consistent voice and personality across years."},
+  {name:"Tom Scott", cat:"Education", status:"pending", url:"https://www.youtube.com/@TomScottGo", why:"A decade of standing in fields in the same red shirt. Peak human."},
+  {name:"First We Feast", cat:"Food & Interview", status:"pending", url:"https://www.youtube.com/@FirstWeFeast", why:"Real guests visibly suffering from real hot sauce."}
+];
+
+/* ============ RENDER ============ */
+const grid = document.getElementById("grid");
+const search = document.getElementById("search");
+const catFilter = document.getElementById("catFilter");
+const tierFilter = document.getElementById("tierFilter");
+const empty = document.getElementById("empty");
+const pills = {human:'<span class="pill pill-human">100% HUMAN</span>', led:'<span class="pill pill-led">HUMAN-LED</span>', pending:'<span class="pill pill-pending">NOMINATED</span>'};
+
+[...new Set(channels.map(c=>c.cat))].sort().forEach(c=>{
+  const o=document.createElement("option");o.value=c;o.textContent=c;catFilter.appendChild(o);
+});
+
+function render(){
+  const q=search.value.toLowerCase().trim(), cat=catFilter.value, tier=tierFilter.value;
+  const list=channels.filter(c=>
+    (!q || c.name.toLowerCase().includes(q) || c.why.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q)) &&
+    (!cat || c.cat===cat) && (!tier || c.status===tier)
+  );
+  grid.innerHTML=list.map(c=>`
+    <div class="card">
+      <div class="card-top"><h3>${c.name}</h3>${pills[c.status]}</div>
+      <div class="cat">${c.cat}</div>
+      <div class="why">${c.why}</div>
+      <a class="visit" href="${c.url}" target="_blank" rel="noopener">visit channel ↗</a>
+    </div>`).join("");
+  empty.style.display=list.length?"none":"block";
+}
+search.addEventListener("input",render);
+catFilter.addEventListener("change",render);
+tierFilter.addEventListener("change",render);
+render();
+
+/* counter */
+const verified=channels.filter(c=>c.status!=="pending").length;
+document.getElementById("counter").textContent =
+  `> ${verified} verified · ${channels.length - verified} nominated · updated ${new Date().toISOString().slice(0,10)}`;
+
+/* apply button */
+document.getElementById("applyBtn").href = FORM_URL;
+document.getElementById("applyBtn").addEventListener("click",e=>{
+  if(FORM_URL.startsWith("REPLACE")){e.preventDefault();alert("Form not connected yet — set FORM_URL at the top of the script.");}
+});
+
+/* badge download */
+document.getElementById("dlBadge").addEventListener("click",e=>{
+  e.preventDefault();
+  const svg=document.getElementById("badgeSvg").outerHTML;
+  const blob=new Blob([svg],{type:"image/svg+xml"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="made-by-a-human-badge.svg";a.click();
+  URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>
